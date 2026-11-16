@@ -1,0 +1,67 @@
+.pagina {
+  display: grid;
+  min-height: 100vh;
+  padding: 1rem;
+  place-items: center;
+  background: var(--crema);
+}
+
+.formulario {
+  display: grid;
+  width: min(100%, 24rem);
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(61, 46, 34, .15);
+  border-radius: 12px;
+  background: #fffefa;
+  color: var(--marron);
+}
+
+.campo {
+  display: grid;
+  gap: .4rem;
+}
+
+.campo label {
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.campo input {
+  width: 100%;
+  min-height: 44px;
+  padding: .65rem .75rem;
+  border: 1px solid rgba(61, 46, 34, .2);
+  border-radius: 8px;
+  background: white;
+  color: var(--marron);
+  font: inherit;
+}
+
+.campo input:focus {
+  outline: 2px solid var(--verde-salvia);
+  outline-offset: 1px;
+}
+
+.error {
+  margin: 0;
+  color: #8c3028;
+  font-size: .88rem;
+}
+
+.boton {
+  min-height: 44px;
+  padding: .65rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--verde-pino);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton:disabled {
+  cursor: wait;
+  opacity: .65;
+}

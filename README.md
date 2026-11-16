@@ -21,3 +21,7 @@ If you are developing a production application, we recommend using TypeScript wi
 -  pnpm install
 -  pnpm install vite (no instala vite por si solo)
 - pnpm run dev
+
+# Usuario para Login
+- Email: adm@gmail.com
+- Password: Adm123_
