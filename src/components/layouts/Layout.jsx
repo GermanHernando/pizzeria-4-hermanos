@@ -3,9 +3,11 @@ import Hero from '../home/Hero.jsx'
 import Historia from '../home/Historia.jsx'
 import Contacto from '../home/Contacto.jsx'
 import Footer from "../footer/Footer.jsx";
+import useScrollReveal from '../hooks/useScrollReveal.js';
 
 const Layout = ({ children }) => {
- 
+  useScrollReveal();
+
   return (
     <div className="layout">
       <Header/>

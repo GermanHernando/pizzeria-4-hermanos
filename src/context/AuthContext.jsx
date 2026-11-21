@@ -72,7 +72,7 @@ logout,
 // Esto evita que los componentes hijos puedan acceder a 'user' cuando es null
 return (
 <AuthContext.Provider value={value}>
-{!loading && children}
+{children}
 </AuthContext.Provider>
 );
 };
