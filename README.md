@@ -18,10 +18,14 @@ If you are developing a production application, we recommend using TypeScript wi
 
 # Instalación
 - pnpm create vite
--  pnpm install
--  pnpm install vite (no instala vite por si solo)
+- pnpm install
+- pnpm install vite (no instala vite por si solo)
 - pnpm run dev
 
 # Usuario para Login
+- https://pizzeria4hermanos.netlify.app/login
 - Email: adm@gmail.com
 - Password: Adm123_
+
+# Panel de Control para ABM
+- https://pizzeria4hermanos.netlify.app/panel
