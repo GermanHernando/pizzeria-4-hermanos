@@ -23,5 +23,5 @@ dist-ssr
 *.sln
 *.sw?
 
-src/assets/
-firebase
+src/assets/products
+.env

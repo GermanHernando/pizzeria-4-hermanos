@@ -1,78 +1,94 @@
-import {createContext, useContext, useState, useEffect} from 'react';
-import {db} from '../../firebase/config.js';
-import {doc, getDoc} from "firebase/firestore"
-import { getAuth, onAuthStateChanged, signOut,signInWithEmailAndPassword } from 'firebase/auth';
+import { createContext, useContext, useEffect, useState } from 'react';
 
-
-// 1. Crear el contexto
 export const AuthContext = createContext();
 
-// Hook personalizado
 export const useAuth = () => {
-const context = useContext(AuthContext);
-if (!context) {
-throw new Error("useAuth debe ser usado dentro de un AuthProvider");
-}
-return context;
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth debe ser usado dentro de un AuthProvider');
+  }
+  return context;
 };
 
-
-// 2. Crear el proveedor del contexto
 export const AuthProvider = ({ children }) => {
-const [user, setUser] = useState(null);
-const [loading, setLoading] = useState(true);
-const auth = getAuth(); // Obtenemos la instancia de auth una sola vez
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
+  const login = async (email, password) => {
+    const [{ getAuth, signInWithEmailAndPassword }, { app }] = await Promise.all([
+      import('firebase/auth'),
+      import('../../firebase/config.js'),
+    ]);
+    return signInWithEmailAndPassword(getAuth(app), email, password);
+  };
 
-// Función para iniciar sesión
-const login = (email, password) => {
-return signInWithEmailAndPassword(auth, email, password);
-};
+  const logout = async () => {
+    const [{ getAuth, signOut }, { app }] = await Promise.all([
+      import('firebase/auth'),
+      import('../../firebase/config.js'),
+    ]);
+    return signOut(getAuth(app));
+  };
 
+  useEffect(() => {
+    let componenteActivo = true;
+    let unsubscribe = () => {};
 
-// Función para cerrar sesión
-const logout = () => {
-signOut(auth);
-};
-useEffect(() => {
+    const observarAutenticacion = async () => {
+      try {
+        const [{ getAuth, onAuthStateChanged }, { app }] = await Promise.all([
+          import('firebase/auth'),
+          import('../../firebase/config.js'),
+        ]);
+        if (!componenteActivo) {
+          return;
+        }
 
-// onAuthStateChanged es el observador de Firebase
-const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-if (currentUser) {
-// Si hay un usuario, buscamos su rol en Firestore.
-const userDocRef = doc(db, "usuarios", currentUser.uid);
-const userDocSnap = await getDoc(userDocRef);
-if (userDocSnap.exists() && userDocSnap.data().rol ==='admin') {
-// Si el documento existe y tiene rol de admin, lo asignamos.
-setUser({ ...currentUser, rol: 'admin' });
-} else {
-// Para cualquier otro caso, es un usuario regular.
-setUser({ ...currentUser, rol: 'user' });
-}
-} else {
-setUser(null);
-}
-setLoading(false);
-});
+        unsubscribe = onAuthStateChanged(getAuth(app), async (currentUser) => {
+          try {
+            if (!currentUser) {
+              if (componenteActivo) {
+                setUser(null);
+              }
+              return;
+            }
 
-// Limpiamos el observador al desmontar
-return () => unsubscribe();
-}, [auth, db]); // Agregamos 'auth' como dependencia
+            const { db, doc, getDoc } = await import('../../firebase/firestore.js');
+            const userDocSnap = await getDoc(doc(db, 'usuarios', currentUser.uid));
+            if (componenteActivo) {
+              const esAdmin = userDocSnap.exists() && userDocSnap.data().rol === 'admin';
+              setUser({ ...currentUser, rol: esAdmin ? 'admin' : 'user' });
+            }
+          } catch (error) {
+            console.error('Error al verificar el rol del usuario:', error);
+            if (componenteActivo) {
+              setUser(null);
+            }
+          } finally {
+            if (componenteActivo) {
+              setLoading(false);
+            }
+          }
+        });
+      } catch (error) {
+        console.error('Error al inicializar Firebase Auth:', error);
+        if (componenteActivo) {
+          setLoading(false);
+        }
+      }
+    };
 
+    observarAutenticacion();
 
-const value = {
-user,
-loading, // Es buena práctica pasar el estado de carga también
-login, // Ahora 'login' sí existe y se puede pasar
-logout,
-};
+    return () => {
+      componenteActivo = false;
+      unsubscribe();
+    };
+  }, []);
 
-
-// Retornar el Provider, asegurándonos de no renderizar hasta que cargue
-// Esto evita que los componentes hijos puedan acceder a 'user' cuando es null
-return (
-<AuthContext.Provider value={value}>
-{children}
-</AuthContext.Provider>
-);
+  return (
+    <AuthContext.Provider value={{ user, loading, login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 };

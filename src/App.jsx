@@ -1,14 +1,17 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { CartProvider } from './context/CartContext.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
 import Layout from './components/layouts/Layout.jsx';
 import ItemListContainer from './components/products/ItemListContainer.jsx';
 import CartSidebar from './components/cart/CartSidebar.jsx';
 import Toast from './components/cart/Toast.jsx';
-import Panel from './components/pages/Panel.jsx';
-import LoginForm from './components/pages/LoginForm.jsx';
 import ProtectedRoute from './protectedRoute/ProtectedRoute.jsx';
 import Seo from './components/seo/Seo.jsx';
 import './App.css';
+
+const Panel = lazy(() => import('./components/pages/Panel.jsx'));
+const LoginForm = lazy(() => import('./components/pages/LoginForm.jsx'));
 
 function App() {
   const restaurantSchema = {
@@ -37,53 +40,59 @@ function App() {
 
   return (
     <>
-      <Routes>
-        <Route
-          path="/login"
-          element={
-            <>
-              <Seo
-                title="Iniciar sesión | Pizzería 4 Hermanos"
-                description="Acceso administrativo de Pizzería 4 Hermanos."
-                noindex
-              />
-              <LoginForm />
-            </>
-          }
-        />
-        <Route
-          path="/panel"
-          element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <Seo
-                title="Panel administrativo | Pizzería 4 Hermanos"
-                description="Administración del menú de Pizzería 4 Hermanos."
-                noindex
-              />
-              <Panel />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/"
-          element={
-            <>
-              <Seo
-                title="Pizzería 4 Hermanos | Pizzas artesanales y delivery"
-                description="Pizzería artesanal en Ituzaingó: pizzas recién horneadas, delivery y pedidos para llevar en Alvear 1393."
-                schema={restaurantSchema}
-              />
-              <CartProvider>
-                <Layout>
-                  <ItemListContainer />
-                  <CartSidebar />
-                  <Toast />
-                </Layout>
-              </CartProvider>
-            </>
-          }
-        />
-      </Routes>
+      <Suspense fallback={<p role="status">Cargando página...</p>}>
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              <AuthProvider>
+                <>
+                  <Seo
+                    title="Iniciar sesión | Pizzería 4 Hermanos"
+                    description="Acceso administrativo de Pizzería 4 Hermanos."
+                    noindex
+                  />
+                  <LoginForm />
+                </>
+              </AuthProvider>
+            }
+          />
+          <Route
+            path="/panel"
+            element={
+              <AuthProvider>
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <Seo
+                    title="Panel administrativo | Pizzería 4 Hermanos"
+                    description="Administración del menú de Pizzería 4 Hermanos."
+                    noindex
+                  />
+                  <Panel />
+                </ProtectedRoute>
+              </AuthProvider>
+            }
+          />
+          <Route
+            path="/"
+            element={
+              <>
+                <Seo
+                  title="Pizzería 4 Hermanos | Pizzas artesanales y delivery"
+                  description="Pizzería artesanal en Ituzaingó: pizzas recién horneadas, delivery y pedidos para llevar en Alvear 1393."
+                  schema={restaurantSchema}
+                />
+                <CartProvider>
+                  <Layout>
+                    <ItemListContainer />
+                    <CartSidebar />
+                    <Toast />
+                  </Layout>
+                </CartProvider>
+              </>
+            }
+          />
+        </Routes>
+      </Suspense>
     </>
   );
 }
